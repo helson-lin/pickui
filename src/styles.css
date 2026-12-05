@@ -1,0 +1,458 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* 深浅色由 <html class="dark"> 控制，首屏脚本在绘制前写入，避免闪白 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 中文用系统字体（苹方 / 微软雅黑），避免从国外 CDN 加载大字体文件 */
+@theme {
+  --font-sans: "Geist Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-editorial: "Roboto Serif", Georgia, serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+
+  --color-ground: #f4f4f1;
+  --color-ground-glass: rgb(244 244 241 / 0.92);
+  --color-ink: #1e1e1e;
+  --color-ink-2: #292929;
+  --color-ink-3: #4e4d4b;
+  --color-muted: #57534e;
+  /* #78716c 在 --color-ground 上只有 4.43:1，压到 4.5 以下；#6f6a64 = 4.95:1 */
+  --color-subtle: #6f6a64;
+  --color-chip: #efefeb;
+  --color-chip-2: #e7e7e2;
+  --color-brand: #123bff;
+  --color-accent: #123bff;
+  --color-accent-soft: rgb(18 59 255 / 0.09);
+  --color-accent-line: rgb(18 59 255 / 0.25);
+  --color-fav: #e11d48;
+
+  /* 语义色：亮色值是原设计里的字面值，深色模式只换这些变量 */
+  --color-surface: #ffffff;
+  --color-surface-soft: rgb(255 255 255 / 0.72);
+  --color-line-soft: rgb(24 24 27 / 0.06);
+  --color-line: rgb(24 24 27 / 0.09);
+  --color-line-strong: rgb(24 24 27 / 0.15);
+  /* 输入框边界：line-strong 相对白底只有 1.33:1，达不到 WCAG 1.4.11 的 3:1，控件单独用这个 */
+  --color-control: #8a8a8a;
+  --color-tint: rgb(21 22 24 / 0.05);
+  --color-tint-strong: rgb(21 22 24 / 0.09);
+  --color-primary: #1e1e1e;
+  --color-primary-hover: #333336;
+  --color-on-primary: #ffffff;
+  /* 恒定深色区：代码块、Toast */
+  --color-inverse: #18181b;
+  --color-inverse-2: #232326;
+  --color-on-inverse: #fafaf9;
+  --color-warn-soft: #fff4e5;
+  --color-warn: #953a08;
+  --color-warn-line: rgb(149 58 8 / 0.22);
+  --color-bad-soft: #fef2f2;
+  --color-bad: #991b1b;
+  --color-ok: #1a6630;
+  --color-fav-soft: #ffe4e8;
+
+  /* 4 档同心圆角：outer(18) = inner(10) + padding(8) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.05), 0 16px 36px -14px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
+
+  /* 动效曲线：进入/退出用 --ease-out（快起慢收），位移/形变用 --ease-in-out，抽屉用 --ease-drawer */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-brand: #8fa8ff;
+  --color-accent: #8fa8ff;
+  --color-accent-soft: rgb(143 168 255 / 0.16);
+  --color-accent-line: rgb(143 168 255 / 0.28);
+
+  --color-ground: #0d0d0f;
+  --color-ground-glass: rgb(13 13 15 / 0.92);
+  --color-ink: #fafaf9;
+  --color-ink-2: #e4e4e7;
+  --color-ink-3: #c9c9d1;
+  --color-muted: #a1a1aa;
+  --color-subtle: #8b8b95;
+  --color-chip: #232326;
+  --color-chip-2: #2c2c31;
+
+  --color-surface: #18181b;
+  --color-surface-soft: rgb(24 24 27 / 0.78);
+  --color-line-soft: rgb(255 255 255 / 0.07);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.18);
+  /* 深色下 18% 白只有 1.77:1；#75757d 对 surface 3.88:1、对 ground 4.25:1 */
+  --color-control: #75757d;
+  --color-tint: rgb(255 255 255 / 0.08);
+  --color-tint-strong: rgb(255 255 255 / 0.14);
+  --color-primary: #fafaf9;
+  --color-primary-hover: #e4e4e7;
+  --color-on-primary: #18181b;
+  --color-inverse: #1f1f23;
+  --color-inverse-2: #2a2a2f;
+  --color-on-inverse: #fafaf9;
+  --color-warn-soft: rgb(251 191 36 / 0.14);
+  --color-warn: #fcd34d;
+  --color-warn-line: rgb(252 211 77 / 0.24);
+  --color-bad-soft: rgb(248 113 113 / 0.14);
+  --color-bad: #fca5a5;
+  --color-ok: #86efac;
+  --color-fav: #fb7185;
+  --color-fav-soft: rgb(251 113 133 / 0.16);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 48px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* 原生媒体查询兜底：告知 Safari 及暗黑插件（Noir / Dark Reader）本站原生支持深色模式，避免插件强行反色 */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+
+    --color-brand: #8fa8ff;
+    --color-accent: #8fa8ff;
+    --color-accent-soft: rgb(143 168 255 / 0.16);
+    --color-accent-line: rgb(143 168 255 / 0.28);
+
+    --color-ground: #0d0d0f;
+    --color-ground-glass: rgb(13 13 15 / 0.92);
+    --color-ink: #fafaf9;
+    --color-ink-2: #e4e4e7;
+    --color-ink-3: #c9c9d1;
+    --color-muted: #a1a1aa;
+    --color-subtle: #8b8b95;
+    --color-chip: #232326;
+    --color-chip-2: #2c2c31;
+
+    --color-surface: #18181b;
+    --color-surface-soft: rgb(24 24 27 / 0.78);
+    --color-line-soft: rgb(255 255 255 / 0.07);
+    --color-line: rgb(255 255 255 / 0.1);
+    --color-line-strong: rgb(255 255 255 / 0.18);
+    --color-control: #75757d;
+    --color-tint: rgb(255 255 255 / 0.08);
+    --color-tint-strong: rgb(255 255 255 / 0.14);
+    --color-primary: #fafaf9;
+    --color-primary-hover: #e4e4e7;
+    --color-on-primary: #18181b;
+    --color-inverse: #1f1f23;
+    --color-inverse-2: #2a2a2f;
+    --color-on-inverse: #fafaf9;
+    --color-warn-soft: rgb(251 191 36 / 0.14);
+    --color-warn: #fcd34d;
+    --color-warn-line: rgb(252 211 77 / 0.24);
+    --color-bad-soft: rgb(248 113 113 / 0.14);
+    --color-bad: #fca5a5;
+    --color-ok: #86efac;
+    --color-fav: #fb7185;
+    --color-fav-soft: rgb(251 113 133 / 0.16);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 48px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+}
+
+html {
+  color-scheme: light;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  scrollbar-gutter: stable;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* Safari 暗黑模式下表单自动填充不闪白/黄底 */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Safari sticky 吸顶毛玻璃：避免 color-mix(in oklab) 在暗黑切换时缓存失效 */
+.sticky-glass {
+  background-color: var(--color-ground-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Safari 横向滚动右侧渐隐遮罩 */
+.tabs-fade {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+}
+@media (min-width: 1024px) {
+  .tabs-fade {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* 键盘焦点环：只给按钮、链接这类控件；文本输入框各自有聚焦样式（边框 + 浅色光圈）。
+   放在 base 层，组件上的工具类可以覆盖它。 */
+@layer base {
+  :where(a, button, summary, select, [role="tab"], [tabindex], input[type="checkbox"], input[type="radio"], input[type="range"], input[type="file"]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 整卡可点：标题链接的伪元素铺满卡片，卡片里其他按钮用 .lift 浮在上面 */
+.stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+}
+.lift {
+  position: relative;
+  z-index: 1;
+}
+
+/* 预览动画：只在悬停卡片时播放 */
+@keyframes pulse-heart { 0%, 100% { transform: scale(1) } 45% { transform: scale(1.22) } 60% { transform: scale(0.94) } }
+@keyframes knob { 0%, 35% { transform: translateX(0) } 50%, 85% { transform: translateX(16px) } 100% { transform: translateX(0) } }
+@keyframes track { 0%, 35% { background: #d6d3d1 } 50%, 85% { background: #f97316 } 100% { background: #d6d3d1 } }
+@keyframes pop { 0%, 30% { opacity: 0; transform: translateY(4px) } 40%, 80% { opacity: 1; transform: translateY(0) } 100% { opacity: 0 } }
+@keyframes shimmer { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@keyframes beam { 0% { transform: translateX(-120%) } 100% { transform: translateX(420%) } }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.25 } 40% { opacity: 1 } }
+
+.a-pulse { animation: pulse-heart 1.6s ease-in-out infinite }
+.a-knob { animation: knob 3s ease-in-out infinite }
+.a-track { animation: track 3s ease-in-out infinite }
+.a-pop { animation: pop 3s ease-in-out infinite }
+.a-shimmer { animation: shimmer 2.6s linear infinite }
+.a-marquee { animation: marquee 14s linear infinite }
+.a-beam { animation: beam 2.4s ease-in-out infinite }
+.a-blink { animation: blink 1.2s infinite }
+
+.card :is(.a-pulse, .a-knob, .a-track, .a-pop, .a-shimmer, .a-marquee, .a-beam, .a-blink) {
+  animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover :is(.a-pulse, .a-knob, .a-track, .a-pop, .a-shimmer, .a-marquee, .a-beam, .a-blink) {
+    animation-play-state: running;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+  .card:hover .pv {
+    transform: scale(1.02);
+  }
+}
+
+/* 英文展示标题使用光学衬线体，中文保持现代无衬线（杜绝伪斜体） */
+html:lang(en) .hero-title,
+html:lang(en) .detail-title {
+  font-family: var(--font-editorial);
+  font-weight: 500;
+  font-optical-sizing: auto;
+}
+html:lang(en) .hero-title .hero-accent {
+  font-style: italic;
+}
+html:lang(en) .detail-note-quote {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+}
+
+/* 方案 A：锚定轻量 Popover 入场 */
+.pop-in {
+  transform-origin: top right;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+@starting-style {
+  .pop-in {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* 手机筛选弹出层：从下边缘进来，原路返回 */
+.fs-backdrop {
+  transition: opacity 200ms var(--ease-out);
+}
+@starting-style {
+  .fs-backdrop {
+    opacity: 0;
+  }
+}
+.fs-backdrop[data-closing='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fs-panel {
+  transition: transform 300ms var(--ease-drawer);
+}
+@starting-style {
+  .fs-panel {
+    transform: translateY(100%);
+  }
+}
+.fs-panel[data-closing='true'] {
+  transform: translateY(100%);
+  transition-duration: 250ms;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  @starting-style {
+    .fs-panel {
+      transform: translateX(100%);
+    }
+  }
+  .fs-panel[data-closing='true'] {
+    transform: translateX(100%);
+  }
+}
+
+/* 收藏提示：从下方轻轻升起，退场原路返回 */
+.toast-in {
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+@starting-style {
+  .toast-in {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.toast-in[data-closing='true'] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition-duration: 160ms;
+  pointer-events: none;
+}
+
+/* 收藏按钮：按下有反馈，收藏成功时心跳一下（只在用户点击时触发，不在挂载时触发） */
+.press {
+  transition: transform 120ms var(--ease-out);
+}
+.press:active {
+  transform: scale(0.96);
+}
+
+.heart-pop {
+  animation: pulse-heart 280ms var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 回复框：从上方 4px 淡入，接住「回复」按下后的插入 */
+.reply-in {
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+@starting-style {
+  .reply-in {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* 登录卡片换步骤时淡入；登录/注册切换页签不触发 */
+.step-in {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+@starting-style {
+  .step-in {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* 放在文件末尾：同优先级的选择器要靠后者生效，减动效要覆盖上面的入场位移 */
+@media (prefers-reduced-motion: reduce) {
+  :is(.a-pulse, .a-knob, .a-track, .a-pop, .a-shimmer, .a-marquee, .a-beam, .a-blink) {
+    animation: none;
+  }
+  .card, .card .pv {
+    transition: none !important;
+  }
+  .press:active {
+    transform: none;
+  }
+  .heart-pop {
+    animation: none;
+  }
+  .reply-in,
+  .step-in {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+  @starting-style {
+    .reply-in,
+    .step-in {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  .fs-backdrop {
+    transition-duration: 120ms;
+  }
+  .fs-panel {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+  @starting-style {
+    .fs-panel {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  .fs-panel[data-closing='true'] {
+    opacity: 0;
+    transform: none;
+    transition-duration: 120ms;
+  }
+  .toast-in {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+  @starting-style {
+    .toast-in {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  .toast-in[data-closing='true'] {
+    opacity: 0;
+    transform: none;
+    transition-duration: 120ms;
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-10-23",
+  "note": "第 1 步存量理顺。许可证来自 GitHub API / npm；风险备注逐条附来源。拿不准的字段不填。",
+  "edits": [
+    { "slug": "tailwind-plus", "patch": { "kind": "library", "fit_for": "已用 Tailwind、想直接买现成页面区块和整站模板的团队" }, "reason": "存量理顺：补类型和选型短评。商业产品，无开源许可证，license 留空" },
+    { "slug": "primeng", "patch": { "kind": "library", "repo_url": "https://github.com/primefaces/primeng", "license": "PrimeUI（v22+）；v21 及以前 MIT", "fit_for": "表格等重型组件需求多的 Angular 中后台项目", "caveat": "v22 起改为 PrimeUI 付费许可（2026 年内 $599/开发者），个人和小团队可免费；v21 及以前仍是 MIT", "caveat_source": "https://primeui.dev/nextchapter" }, "reason": "存量理顺：GitHub 许可证显示 NOASSERTION，LICENSE.md 分社区版（MIT）和 LTS 版（商业）；npm 最新 22.1.4。授权变更见 PrimeTek 官方公告。仓库未归档，最近提交 2026-09-24" },
+    { "slug": "angular-material", "patch": { "kind": "library", "repo_url": "https://github.com/angular/components", "license": "MIT", "fit_for": "想跟 Angular 官方走、接受 Material 风格的项目" }, "reason": "存量理顺：补仓库、许可证（GitHub: MIT）、类型和选型短评" },
+    { "slug": "shadcn-svelte", "patch": { "kind": "library", "repo_url": "https://github.com/huntabyte/shadcn-svelte", "license": "MIT", "fit_for": "用 Svelte 又喜欢 shadcn 复制源码模式的开发者" }, "reason": "存量理顺：补仓库、许可证（GitHub: MIT）、类型和选型短评" },
+    { "slug": "skeleton", "patch": { "kind": "library", "repo_url": "https://github.com/skeletonlabs/skeleton", "license": "MIT", "fit_for": "Svelte + Tailwind 项目，想要主题系统和现成组件" }, "reason": "存量理顺：补仓库、许可证（GitHub: MIT）、类型和选型短评" },
+    { "slug": "vuetify", "patch": { "kind": "library", "repo_url": "https://github.com/vuetifyjs/vuetify", "license": "MIT", "fit_for": "喜欢 Material 风格、要组件齐全的 Vue 项目" }, "reason": "存量理顺：GitHub 仓库根目录许可证识别为 NOASSERTION（实际文件在 packages/vuetify/），npm 包 vuetify@4.3.0 声明 MIT" },
+    { "slug": "naive-ui", "patch": { "kind": "library", "repo_url": "https://github.com/tusen-ai/naive-ui", "license": "MIT", "fit_for": "喜欢暗色主题、全用 TypeScript 的 Vue 开发者", "caveat": "2.45.x 有多个未修复的回归（个别组件卸载时崩溃），生产环境可先锁定 2.44.1", "caveat_source": "https://github.com/tusen-ai/naive-ui/issues/8218" }, "reason": "存量理顺：2.45.0–2.45.3 仓库里有 7 个相关 issue 未关闭，#8218 注明 2.44.1 正常" },
+    { "slug": "element-plus", "patch": { "kind": "library", "repo_url": "https://github.com/element-plus/element-plus", "license": "MIT", "fit_for": "Vue 3 写后台、看重中文文档和教程的团队" }, "reason": "存量理顺：补仓库、许可证（GitHub: MIT）、类型和选型短评" },
+    { "slug": "ant-design", "patch": { "kind": "library", "repo_url": "https://github.com/ant-design/ant-design", "license": "MIT", "fit_for": "做企业后台、表格表单很重的 React 团队" }, "reason": "存量理顺：补仓库、许可证（GitHub: MIT）、类型和选型短评" },
+    { "slug": "mantine", "patch": { "kind": "library", "repo_url": "https://github.com/mantinedev/mantine", "license": "MIT", "fit_for": "想一个库覆盖组件、表单、日期和 hooks 的 React 团队" }, "reason": "存量理顺：补仓库、许可证（GitHub: MIT）、类型和选型短评" },
+    { "slug": "magic-ui", "patch": { "kind": "library", "repo_url": "https://github.com/magicuidesign/magicui", "license": "MIT", "fit_for": "用 shadcn 做营销页、想补齐动效小组件的前端" }, "reason": "存量理顺：补仓库、许可证（GitHub: MIT）、类型和选型短评" },
+    { "slug": "aceternity-ui", "patch": { "kind": "library", "fit_for": "想让落地页更抢眼、愿意调动画的 React 开发者" }, "reason": "存量理顺：补类型和选型短评。没找到公开仓库，license 留空" },
+    { "slug": "shadcn-ui", "patch": { "kind": "library", "repo_url": "https://github.com/shadcn-ui/ui", "license": "MIT", "fit_for": "想拥有组件源码、自己定样式的 React + Tailwind 项目" }, "reason": "存量理顺：补仓库、许可证（GitHub: MIT）、类型和选型短评" },
+    { "slug": "bencho", "patch": { "kind": "library", "fit_for": "想给按钮、开关加上手感微交互的 React 项目" }, "reason": "存量理顺：补类型和选型短评。没找到公开仓库，license 留空" },
+    { "slug": "great-ui", "patch": { "kind": "library", "fit_for": "重视无障碍、想复制即用的 React + Tailwind 项目" }, "reason": "存量理顺：补类型和选型短评。没找到能核实的仓库，license 留空" },
+    { "slug": "coss-ui", "patch": { "kind": "library", "repo_url": "https://github.com/cosscom/ui", "license": "AGPL-3.0", "fit_for": "要快速拼 AI 聊天 / 助手界面的 React 项目", "caveat": "AGPL-3.0：闭源商业项目使用前要评估开源义务（前身 Origin UI 是 MIT）", "caveat_source": "https://github.com/cosscom/ui" }, "reason": "存量理顺：GitHub cosscom/ui 许可证为 AGPL-3.0，原记录为空" },
+    { "slug": "watermelon-ui", "patch": { "kind": "library", "fit_for": "需要动效组件和落地页、后台区块的 React 项目" }, "reason": "存量理顺：补类型和选型短评（许可证 MIT 已正确）" },
+    { "slug": "heroui", "patch": { "kind": "library", "fit_for": "想要好看默认风格、用 React + Tailwind 的项目", "caveat": "由 NextUI 改名，版本迭代快，minor 版本偶有 API 变动，长周期项目建议锁定版本", "caveat_source": "https://github.com/heroui-inc/heroui/releases" }, "reason": "存量理顺：补选型短评和风险。注意：GitHub 仓库许可证为 Apache-2.0，npm @heroui/react@3.2.6 声明 MIT，按方案先不改 license" },
+    { "slug": "beui", "patch": { "kind": "library", "fit_for": "想复制即用 Motion 动效组件的 React 开发者" }, "reason": "存量理顺：补类型和选型短评（许可证 MIT 已正确）" },
+    { "slug": "reui", "patch": { "kind": "library", "fit_for": "用 shadcn 做后台、需要 Data Grid / Kanban 的团队" }, "reason": "存量理顺：补类型和选型短评（许可证 MIT 已正确）" }
+  ]
+}

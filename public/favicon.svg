@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title">
+  <title id="title">PickUI</title>
+  <style>
+    .base { fill: #18181B; }
+    .card { fill: #123BFF; }
+    @media (prefers-color-scheme: dark) {
+      .base { fill: #FAFAFA; }
+      .card { fill: #2E5BFF; }
+    }
+  </style>
+  <g transform="rotate(-17 256 256)">
+    <path class="base" d="M96 184c0-11.046 8.954-20 20-20h12c11.046 0 20 8.954 20 20v146c0 27.614 22.386 50 50 50h146c11.046 0 20 8.954 20 20v12c0 11.046-8.954 20-20 20H144c-26.51 0-48-21.49-48-48V184Z"/>
+    <path class="card" fill-rule="evenodd" clip-rule="evenodd" d="M214 82h174c24.301 0 44 19.699 44 44v174c0 24.301-19.699 44-44 44H214c-24.301 0-44-19.699-44-44V126c0-24.301 19.699-44 44-44Zm14 42c-11.046 0-20 8.954-20 20s8.954 20 20 20 20-8.954 20-20-8.954-20-20-20Z"/>
+  </g>
+</svg>

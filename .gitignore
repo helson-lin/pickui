@@ -1,0 +1,40 @@
+# Dependencies & build outputs
+node_modules
+dist
+dist-ssr
+.output
+.nitro
+.tanstack
+.vinxi
+.wrangler
+__unconfig*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# User uploads & logs
+uploads
+*.log
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
+.cta.json
+
+# Local AI agents, skills, design-sync & planning docs
+.agents/
+.claude/
+.design-sync/
+.ds-sync/
+ds-bundle/
+.impeccable/
+skills/
+skills-lock.json
+plans/
+implementation_plan.md
+todos.json
+mcp-todos.json

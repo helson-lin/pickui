@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: uilib
+      POSTGRES_PASSWORD: uilib
+      POSTGRES_DB: uilib
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - uilib-pg:/var/lib/postgresql/data
+
+volumes:
+  uilib-pg:
