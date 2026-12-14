@@ -38,34 +38,38 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     if (viewer) await context.queryClient.ensureQueryData(myFavoritesQuery(viewer.id))
     return { locale: context.getLocale() }
   },
-  head: () => ({
-    // 只放全站通用的部分；title / description / OG / canonical 由各页面自己给（见 src/lib/seo.ts）
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { name: 'color-scheme', content: 'light dark' },
-      // 兜底标题：404 / 报错页没有自己的 head，靠这条；正常页面会覆盖掉
-      { title: `${site.fullName} · ${site.tagline}` },
-      { property: 'og:site_name', content: site.fullName },
-      { property: 'og:locale', content: 'zh_CN' },
-    ],
-    links: [
-      { rel: 'stylesheet', href: appCss },
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-      {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,opsz,wght@0,8..144,400..600;1,8..144,400..500&display=swap',
-      },
-      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-      { rel: 'icon', href: '/favicon-64.png', type: 'image/png', sizes: '64x64' },
-      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-      // 给 AI 爬虫的入口
-      { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' },
-    ],
-    // 第三方脚本不放这里：HeadContent 在客户端导航时会把 head script 重新插入并执行，造成重复上报
-    scripts: [{ children: themeScript }],
-  }),
+  head: ({ loaderData }) => {
+    const locale = loaderData?.locale ?? 'zh'
+    return {
+      // 只放全站通用的部分；title / description / OG / canonical 由各页面自己给（见 src/lib/seo.ts）
+      meta: [
+        { charSet: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'color-scheme', content: 'light dark' },
+        // 兜底标题：404 / 报错页没有自己的 head，靠这条；正常页面会覆盖掉
+        { title: locale === 'en' ? `${site.nameEn} · Curated UI Component Libraries` : `${site.fullName} · ${site.tagline}` },
+      ],
+      links: [
+        { rel: 'stylesheet', href: appCss },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,opsz,wght@0,8..144,400..600;1,8..144,400..500&display=swap',
+        },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'icon', href: '/favicon-64.png', type: 'image/png', sizes: '64x64' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        // 给 AI 爬虫、Agent 与 RSS 阅读器的全站发现入口
+        { rel: 'alternate', type: 'text/markdown', href: locale === 'en' ? '/en/llms.txt' : '/llms.txt', title: 'llms.txt' },
+        { rel: 'ai-catalog', href: '/.well-known/ai-catalog.json' },
+        { rel: 'alternate', type: 'application/rss+xml', title: site.fullName, href: '/feed.xml' },
+        { rel: 'alternate', type: 'application/rss+xml', title: `${site.nameEn} (English)`, href: '/en/feed.xml' },
+      ],
+      // 第三方脚本不放这里：HeadContent 在客户端导航时会把 head script 重新插入并执行，造成重复上报
+      scripts: [{ children: themeScript }],
+    }
+  },
   shellComponent: RootDocument,
   component: RootLayout,
   errorComponent: ({ error, reset }) => {

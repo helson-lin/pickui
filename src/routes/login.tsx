@@ -31,13 +31,20 @@ export const Route = createFileRoute('/login')({
     const { viewer } = await context.queryClient.ensureQueryData(authStateQuery())
     if (viewer) throw redirect({ href: search.redirect ?? '/' })
   },
-  head: () =>
-    pageSeo({
-      title: `登录 / 注册 · ${site.fullName}`,
-      description: `登录 ${site.fullName}，同步收藏、发表评论、认领个人主页。`,
+  loader: ({ context }) => ({ locale: context.getLocale() }),
+  head: ({ loaderData }) => {
+    const locale = loaderData?.locale ?? 'zh'
+    const en = locale === 'en'
+    return pageSeo({
+      title: en ? `Sign in / Sign up · ${site.nameEn}` : `登录 / 注册 · ${site.fullName}`,
+      description: en
+        ? `Sign in to ${site.nameEn} to sync saved libraries, join discussions, and customize your profile.`
+        : `登录 ${site.fullName}，同步收藏、发表评论、认领个人主页。`,
       path: '/login',
       noindex: true,
-    }),
+      locale,
+    })
+  },
   component: LoginPage,
 })
 

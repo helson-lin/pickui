@@ -38,6 +38,8 @@ export function auditLibrary(l: Library): AuditIssue[] {
     issues.push({ field: 'tagline', severity: 'low', problem: `页面标题 ${seo.title.length} 字，搜索结果里会被截断；缩短 tagline 可以改善`, fix: 'propose_edit' })
   if (seo.description.length < DESC_MIN)
     issues.push({ field: 'fit_for', severity: 'low', problem: `页面描述只有 ${seo.description.length} 字，补充 fit_for 能让它更完整`, fix: 'propose_edit' })
+  if (!l.translations?.en?.tagline)
+    issues.push({ field: 'translations.en', severity: 'medium', problem: '缺少英文翻译（translations.en.tagline）：/en 详情页与 /en/llms.txt 会回退到中文，影响海外搜索与英文 AI 引用', fix: 'propose_edit' })
   return issues
 }
 

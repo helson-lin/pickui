@@ -6,10 +6,23 @@ import { localeFromPath, stripLocale, withLocale } from './lib/i18n'
 import type { Locale } from './lib/i18n'
 import { routeTree } from './routeTree.gen'
 
-const BYPASS_PREFIXES = ['/api/', '/mcp', '/uploads/', '/admin', '/sitemap.xml', '/robots.txt', '/llms']
+const BYPASS_PREFIXES = [
+  '/api/',
+  '/mcp',
+  '/uploads/',
+  '/admin',
+  '/sitemap.xml',
+  '/robots.txt',
+  '/llms',
+  '/feed.xml',
+  '/index.md',
+  '/indexnow.txt',
+  '/.well-known/',
+  '/skills/',
+]
 
 const isBypassPath = (pathname: string) =>
-  BYPASS_PREFIXES.some((p) => pathname === p || pathname.startsWith(p))
+  BYPASS_PREFIXES.some((p) => pathname === p || pathname.startsWith(p)) || pathname.endsWith('.md')
 
 export function getRouter() {
   const queryCtx = getContext()

@@ -3,7 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { ChevronLeftIcon } from '#/components/icons'
 import { site } from '#/config/site'
-import { useLocale } from '#/lib/i18n'
+import { htmlLang, useLocale, withLocale } from '#/lib/i18n'
 import { abs, jsonLd, pageSeo } from '#/lib/seo'
 import { liveTopics, topicIntro, topicName } from '#/lib/topics'
 import type { Topic } from '#/lib/topics'
@@ -13,31 +13,54 @@ const GROUPS: Array<[Topic['group'], string, string]> = [
   ['framework', '按框架', 'By Framework'],
   ['use', '按用途', 'By Use Case'],
   ['combo', '热门组合', 'Popular Combos'],
-  ['price', '按价格', 'By Pricing'],
+  ['stack', '按样式与原语', 'By Styling & Primitives'],
+  ['price', '按价格与开源', 'By Pricing & License'],
   ['tool', '前端工具', 'Frontend Tools'],
 ]
 
 export const Route = createFileRoute('/_site/topics/')({
   loader: async ({ context }) => {
+    const locale = context.getLocale()
     const libs = await context.queryClient.ensureQueryData(librariesQuery())
-    return liveTopics(libs).map(({ topic, n }) => ({ slug: topic.slug, name: topic.name, n }))
+    return {
+      locale,
+      topics: liveTopics(libs).map(({ topic, n }) => ({ slug: topic.slug, name: topicName(topic, locale), n })),
+    }
   },
-  head: ({ loaderData }) => ({
-    ...pageSeo({
-      title: `UI 组件库专题：按框架、用途挑选 · ${site.fullName}`,
-      description: `按框架（React、Vue、Svelte）和用途（AI 界面、动效、落地页、中后台）整理的 UI 组件库专题，共 ${loaderData?.length ?? 0} 个，每个专题都附真实截图和 ${site.accountName} 的点评。`,
-      path: '/topics',
-    }),
-    scripts: [
-      jsonLd({
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: `${site.fullName} 专题`,
-        url: abs('/topics'),
-        hasPart: (loaderData ?? []).map((t) => ({ '@type': 'CollectionPage', name: t.name, url: abs(`/topics/${t.slug}`) })),
+  head: ({ loaderData }) => {
+    const locale = loaderData?.locale ?? 'zh'
+    const en = locale === 'en'
+    const list = loaderData?.topics ?? []
+    const title = en
+      ? `UI Component Library Topics: Browse by Framework & Use Case · ${site.nameEn}`
+      : `UI 组件库专题：按框架、用途挑选 · ${site.fullName}`
+    const description = en
+      ? `${list.length} curated UI library collections organized by framework (React, Vue, Svelte), styling (Tailwind, shadcn), and use case (AI chat, motion, dashboards), with real screenshots and curator notes.`
+      : `按框架（React、Vue、Svelte）、样式方案（Tailwind、shadcn）和用途（AI 界面、动效、落地页、中后台）整理的 UI 组件库专题，共 ${list.length} 个，每个专题都附真实截图和 ${site.accountName} 的点评。`
+    return {
+      ...pageSeo({
+        title,
+        description,
+        path: '/topics',
+        locale,
+        markdownAlternate: true,
       }),
-    ],
-  }),
+      scripts: [
+        jsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: en ? `${site.nameEn} Topics` : `${site.fullName} 专题`,
+          url: abs(withLocale('/topics', locale)),
+          inLanguage: htmlLang(locale),
+          hasPart: list.map((t) => ({
+            '@type': 'CollectionPage',
+            name: t.name,
+            url: abs(withLocale(`/topics/${t.slug}`, locale)),
+          })),
+        }),
+      ],
+    }
+  },
   component: TopicsIndex,
 })
 

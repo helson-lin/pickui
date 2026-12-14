@@ -264,12 +264,22 @@ export function SiteFooter() {
             </li>
             <li>
               <a
-                href="/llms.txt"
+                href={locale === 'en' ? '/en/llms.txt' : '/llms.txt'}
                 className="inline-flex items-center gap-2 text-[14px] text-muted no-underline transition-colors hover:text-ink"
               >
                 <FileTextIcon size={15} />
                 {t.footerAiIndex}
                 <span className="rounded-[6px] bg-chip px-1.5 py-px font-mono text-[11px] text-muted">llms.txt</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={locale === 'en' ? '/en/feed.xml' : '/feed.xml'}
+                className="inline-flex items-center gap-2 text-[14px] text-muted no-underline transition-colors hover:text-ink"
+              >
+                <FileTextIcon size={15} />
+                RSS
+                <span className="rounded-[6px] bg-chip px-1.5 py-px font-mono text-[11px] text-muted">feed.xml</span>
               </a>
             </li>
             <li>

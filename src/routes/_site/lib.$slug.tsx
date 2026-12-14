@@ -32,49 +32,89 @@ import {
   localizeLibrary,
   useLocale,
 } from '#/lib/i18n'
-import { jsonLd, librarySchema, librarySeo, pageSeo } from '#/lib/seo'
+import { buildLibraryFaq, faqSchema, jsonLd, librarySchema, librarySeo, pageSeo } from '#/lib/seo'
+import type { SeoLibrary } from '#/lib/seo'
 import { isTool } from '#/lib/taxonomy'
 import { primaryTopic, topicName, topicsOf } from '#/lib/topics'
 import { librariesQuery, libraryQuery } from '#/server/libraries'
 
+function findSimilar(lib: Library, all: Library[]) {
+  return all
+    .filter((l) => l.slug !== lib.slug)
+    .map((l) => {
+      let score = 0
+      if (l.kind === lib.kind) score += 2
+      if (l.frameworks.some((f) => lib.frameworks.includes(f))) score += 3
+      for (const u of l.uses) if (lib.uses.includes(u)) score += 2
+      return { lib: l, score }
+    })
+    .filter((x) => x.score > 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((x) => x.lib)
+}
+
+function toSeoLibrary(lib: Library, locale: 'zh' | 'en'): SeoLibrary {
+  const loc = localizeLibrary(lib, locale)
+  return {
+    name: lib.name,
+    slug: lib.slug,
+    kind: lib.kind,
+    url: lib.url,
+    repoUrl: lib.repoUrl,
+    tagline: loc.tagline,
+    fitFor: loc.fitFor,
+    caveat: loc.caveat,
+    note: loc.note,
+    frameworks: lib.frameworks,
+    styling: lib.styling,
+    primitives: lib.primitives,
+    componentCount: lib.componentCount,
+    price: lib.price,
+    license: lib.license,
+    tags: loc.tags,
+    image: lib.preview.image ?? null,
+    createdAt: lib.createdAt,
+    updatedAt: lib.updatedAt,
+  }
+}
+
 export const Route = createFileRoute('/_site/lib/$slug')({
   loader: async ({ context, params }) => {
+    const locale = context.getLocale()
     const [lib, all] = await Promise.all([
       context.queryClient.ensureQueryData(libraryQuery(params.slug)),
       context.queryClient.ensureQueryData(librariesQuery()),
     ])
     const topic = primaryTopic(lib, all)
+    const seo = toSeoLibrary(lib, locale)
+    const similar = findSimilar(lib, all).map((l) => ({ name: l.name }))
     return {
-      seo: {
-        name: lib.name,
-        slug: lib.slug,
-        kind: lib.kind,
-        url: lib.url,
-        repoUrl: lib.repoUrl,
-        tagline: lib.tagline,
-        fitFor: lib.fitFor,
-        note: lib.note,
-        frameworks: lib.frameworks,
-        price: lib.price,
-        license: lib.license,
-        tags: lib.tags,
-        image: lib.preview.image ?? null,
-        createdAt: lib.createdAt,
-        updatedAt: lib.updatedAt,
-      },
-      topic: topic ? { slug: topic.slug, name: topic.name } : null,
+      locale,
+      seo,
+      topic: topic ? { slug: topic.slug, name: topicName(topic, locale) } : null,
+      faq: buildLibraryFaq(seo, similar, locale),
     }
   },
   head: ({ loaderData }) => ({
     ...(loaderData
       ? {
           ...pageSeo({
-            ...librarySeo(loaderData.seo),
+            ...librarySeo(loaderData.seo, loaderData.locale),
             path: `/lib/${loaderData.seo.slug}`,
             image: loaderData.seo.image,
+            imageAlt:
+              loaderData.locale === 'en'
+                ? `${loaderData.seo.name} UI component library preview`
+                : `${loaderData.seo.name} 组件库预览截图`,
             type: 'article' as const,
+            locale: loaderData.locale,
+            markdownAlternate: true,
           }),
-          scripts: [jsonLd(librarySchema(loaderData.seo, loaderData.topic))],
+          scripts: [
+            jsonLd(librarySchema(loaderData.seo, loaderData.topic, loaderData.locale)),
+            ...(loaderData.faq.length > 0 ? [jsonLd(faqSchema(loaderData.faq, loaderData.locale))] : []),
+          ],
         }
       : { meta: [{ title: '没找到这个组件库' }, { name: 'robots', content: 'noindex' }] }),
   }),
@@ -97,19 +137,8 @@ function Detail() {
   const hasRealVideo = !!lib.videoUrl && !lib.videoUrl.startsWith('#')
 
   // 同类推荐：按「同类型 + 同框架 + 重叠用途」综合打分，取前 3 个
-  const similar = all
-    .filter((l) => l.slug !== lib.slug)
-    .map((l) => {
-      let score = 0
-      if (l.kind === lib.kind) score += 2
-      if (l.frameworks.some((f) => lib.frameworks.includes(f))) score += 3
-      for (const u of l.uses) if (lib.uses.includes(u)) score += 2
-      return { lib: l, score }
-    })
-    .filter((x) => x.score > 2)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3)
-    .map((x) => x.lib)
+  const similar = findSimilar(lib, all)
+  const faq = buildLibraryFaq(toSeoLibrary(lib, locale), similar, locale)
 
   const topics = topicsOf(lib, all)
   const primary = primaryTopic(lib, all)
@@ -344,6 +373,27 @@ function Detail() {
           </span>
         )}
       </div>
+
+      {faq.length > 0 && (
+        <section className="mt-10" aria-labelledby="lib-faq-title">
+          <h2 id="lib-faq-title" className="m-0 mb-3 text-[18px] font-semibold tracking-[-0.015em]">
+            {locale === 'en' ? `FAQ about ${lib.name}` : `关于 ${lib.name} 的常见问题`}
+          </h2>
+          <div className="divide-y divide-line-soft rounded-[14px] border border-line bg-surface shadow-card">
+            {faq.map((item, i) => (
+              <details key={item.q} open={i === 0} className="group px-5 py-3.5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14.5px] font-semibold text-ink">
+                  <span>{item.q}</span>
+                  <span aria-hidden="true" className="flex-none font-mono text-[16px] text-subtle transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2 mb-0 text-[14px] leading-relaxed text-ink-2">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       <Comments slug={lib.slug} />
 

@@ -2,17 +2,20 @@
 // 首页的 ?fw= / ?use= 筛选不进索引（canonical 都指向首页），搜索流量靠这些页面承接。
 import { site } from '#/config/site'
 import type { Library } from '#/db/schema'
+import { PRICE_LABELS, localizeLibrary } from './i18n'
 import type { Locale } from './i18n'
-import type { Framework, Kind, Use } from './taxonomy'
+import type { FaqItem } from './seo'
+import type { Framework, Kind, Styling, Use } from './taxonomy'
 
-type Matchable = Pick<Library, 'kind' | 'frameworks' | 'uses' | 'price'>
+type Matchable = Pick<Library, 'kind' | 'frameworks' | 'uses' | 'price'> &
+  Partial<Pick<Library, 'styling' | 'primitives' | 'license' | 'name' | 'tagline' | 'tags'>>
 
 export type Topic = {
   slug: string
   /** 页面 h1，也是搜索词本身，如「React 动效组件库」 */
   name: string
   nameEn: string
-  group: 'framework' | 'use' | 'combo' | 'tool' | 'price'
+  group: 'framework' | 'use' | 'combo' | 'stack' | 'tool' | 'price'
   /** 一两句人话导语，出现在页面和 description 里 */
   intro: string
   introEn: string
@@ -30,6 +33,13 @@ const fw = (f: Framework) => (l: Matchable) => lib(l) && l.frameworks.includes(f
 const use = (u: Use) => (l: Matchable) => lib(l) && l.uses.includes(u)
 const both = (f: Framework, u: Use) => (l: Matchable) => fw(f)(l) && l.uses.includes(u)
 const kind = (k: Kind) => (l: Matchable) => l.kind === k
+const style = (s: Styling) => (l: Matchable) => lib(l) && (l.styling ?? []).includes(s)
+const prim = (re: RegExp) => (l: Matchable) => lib(l) && !!l.primitives && re.test(l.primitives)
+const mentionsShadcn = (l: Matchable) => {
+  if (!lib(l)) return false
+  const hay = [l.name, l.tagline, ...(l.tags ?? [])].filter(Boolean).join(' ')
+  return /shadcn/i.test(hay)
+}
 
 export const TOPICS: Topic[] = [
   {
@@ -169,6 +179,52 @@ export const TOPICS: Topic[] = [
     introEn: 'Mature Vue 3 UI libraries built for admin panels and internal tools.',
     match: both('vue', 'admin'),
   },
+  {
+    slug: 'react-base',
+    name: 'React 基础组件库',
+    nameEn: 'React Core UI Libraries',
+    group: 'combo',
+    intro: 'React 项目从零搭产品界面最常用的通用基础组件库，覆盖表单、弹窗、菜单与无障碍交互。',
+    introEn: 'Core React component libraries covering accessible forms, dialogs, menus, and everyday primitives.',
+    match: both('react', 'base'),
+  },
+
+  {
+    slug: 'tailwind',
+    name: 'Tailwind CSS 组件库',
+    nameEn: 'Tailwind CSS UI Libraries',
+    group: 'stack',
+    intro: '基于 Tailwind CSS 构建的组件库与区块集合，复制源码或 CLI 安装后直接用工具类定制样式。',
+    introEn: 'UI component libraries and blocks built for Tailwind CSS—copy source or install via CLI and style freely.',
+    match: style('tailwind'),
+  },
+  {
+    slug: 'shadcn',
+    name: 'shadcn/ui 生态组件库',
+    nameEn: 'shadcn/ui Ecosystem & Registries',
+    group: 'stack',
+    intro: '兼容 shadcn CLI 或延续复制源码范式的组件库与扩展注册表，开箱契合 Tailwind + TypeScript 工作流。',
+    introEn: 'Component libraries and registries compatible with shadcn CLI and the copy-paste ownership workflow.',
+    match: mentionsShadcn,
+  },
+  {
+    slug: 'radix',
+    name: 'Radix UI 生态组件库',
+    nameEn: 'Radix UI Based Libraries',
+    group: 'stack',
+    intro: '基于 Radix Primitives 封装的组件库，默认具备完整的键盘导航、焦点管理与 WAI-ARIA 无障碍支持。',
+    introEn: 'Component libraries built on Radix Primitives with full keyboard navigation and WAI-ARIA accessibility.',
+    match: prim(/radix/i),
+  },
+  {
+    slug: 'base-ui',
+    name: 'Base UI 生态组件库',
+    nameEn: 'Base UI Based Libraries',
+    group: 'stack',
+    intro: '基于 Base UI 无样式原语构建的新一代组件库，API 轻量克制、无障碍完备。',
+    introEn: 'Modern component libraries powered by Base UI unstyled primitives.',
+    match: prim(/base\s*ui/i),
+  },
 
   {
     slug: 'free',
@@ -178,6 +234,15 @@ export const TOPICS: Topic[] = [
     intro: '完全免费可商用的组件库（具体以各自的许可证为准）。',
     introEn: 'Free and open-source UI libraries (check each project license for details).',
     match: (l) => lib(l) && l.price === 'free',
+  },
+  {
+    slug: 'mit',
+    name: 'MIT 开源 UI 组件库',
+    nameEn: 'MIT Open-Source UI Libraries',
+    group: 'price',
+    intro: '明确采用 MIT 许可证的开源 UI 组件库，商用友好、源码可控。',
+    introEn: 'Open-source UI component libraries explicitly licensed under MIT for commercial-friendly use.',
+    match: (l) => lib(l) && !!l.license && /\bMIT\b/i.test(l.license),
   },
 
   {
@@ -243,7 +308,7 @@ export function topicsOf<T extends Matchable>(l: Matchable, libs: T[]) {
 
 export const topicPath = (slug: string) => `/topics/${slug}`
 
-const SPECIFICITY: Topic['group'][] = ['combo', 'tool', 'use', 'framework', 'price']
+const SPECIFICITY: Topic['group'][] = ['combo', 'stack', 'tool', 'use', 'framework', 'price']
 
 /** 条目的「主专题」：取最具体的那个，用在面包屑和「查看全部」 */
 export function primaryTopic<T extends Matchable>(l: Matchable, libs: T[]) {
@@ -255,11 +320,84 @@ export function primaryTopic<T extends Matchable>(l: Matchable, libs: T[]) {
   return null
 }
 
-/** 专题页的 title / description */
-export function topicSeo(t: Topic, items: Array<{ name: string }>, year: number) {
+/** 专题页的 title / description（支持中英双语） */
+export function topicSeo(t: Topic, items: Array<{ name: string }>, year: number, locale: Locale = 'zh') {
+  if (locale === 'en') {
+    const names = items.slice(0, 4).map((l) => l.name).join(', ')
+    return {
+      title: `Best ${t.nameEn} (${year}): ${items.length} Curated Picks · ${site.nameEn}`,
+      description: `${t.introEn}${items.length ? ` Includes ${names}${items.length > 4 ? ' and more' : ''} (${items.length} total),` : ''} each with real screenshots, use cases, and honest notes by ${site.accountName}.`,
+    }
+  }
   const names = items.slice(0, 4).map((l) => l.name).join('、')
   return {
     title: `${t.name}推荐（${year}）：${items.length} 个精选 · ${site.fullName}`,
     description: `${t.intro}${items.length ? `收录 ${names}${items.length > 4 ? ' 等' : ''} ${items.length} 个，` : ''}每个都附真实截图、适用场景和 ${site.accountName} 的点评。`,
   }
+}
+
+/** 专题页的真实数据 FAQ（供页面展示和 FAQPage JSON-LD 共同使用） */
+export function buildTopicFaq(t: Topic, items: Library[], locale: Locale = 'zh'): FaqItem[] {
+  if (items.length === 0) return []
+  const freeItems = items.filter((l) => l.price === 'free')
+  const freemiumItems = items.filter((l) => l.price === 'freemium')
+  const topNames = items.slice(0, 5).map((l) => l.name)
+  const withCount = [...items].filter((l) => l.componentCount).sort((a, b) => (b.componentCount ?? 0) - (a.componentCount ?? 0))
+
+  if (locale === 'en') {
+    const faq: FaqItem[] = [
+      {
+        q: `How are the ${t.nameEn} on ${site.nameEn} curated?`,
+        a: `${site.accountName} manually reviews every entry for visual polish, real-world usability (copy-paste source or clean CLI/package install), active maintenance, and practical trade-offs. Currently ${items.length} ${t.nameEn} are listed, including ${topNames.join(', ')}.`,
+      },
+    ]
+    if (freeItems.length > 0 || freemiumItems.length > 0) {
+      const parts = [
+        freeItems.length > 0 ? `Completely free: ${freeItems.map((l) => l.name).join(', ')}.` : null,
+        freemiumItems.length > 0 ? `Free tier + paid Pro: ${freemiumItems.map((l) => l.name).join(', ')}.` : null,
+      ].filter(Boolean)
+      faq.push({
+        q: `Which ${t.nameEn} are free to use?`,
+        a: `${parts.join(' ')} Always verify the individual project's license before commercial deployment.`,
+      })
+    }
+    const highlights = items
+      .slice(0, 3)
+      .map((l) => {
+        const loc = localizeLibrary(l, 'en')
+        return `${l.name} (${loc.fitFor || loc.tagline}; ${PRICE_LABELS.en[l.price]})`
+      })
+      .join('; ')
+    faq.push({
+      q: `How do I choose between these ${t.nameEn}?`,
+      a: `Match the library to your styling stack and ownership preference: ${highlights}.${withCount[0] ? ` For the largest component catalog in this topic, ${withCount[0].name} offers ${withCount[0].componentCount} components/examples.` : ''}`,
+    })
+    return faq
+  }
+
+  const faq: FaqItem[] = [
+    {
+      q: `${site.fullName} 的${t.name}是怎么筛选的？`,
+      a: `每个条目都由 ${site.accountName} 人工实测，重点看视觉质感、能否直接落地（复制源码或 CLI/包安装）、维护活跃度与选型注意点，不接受付费排名。当前共收录 ${items.length} 个${t.name}，包括 ${topNames.join('、')} 等。`,
+    },
+  ]
+  if (freeItems.length > 0 || freemiumItems.length > 0) {
+    const parts = [
+      freeItems.length > 0 ? `完全免费：${freeItems.map((l) => l.name).join('、')}。` : null,
+      freemiumItems.length > 0 ? `免费基础版 + Pro 付费：${freemiumItems.map((l) => l.name).join('、')}。` : null,
+    ].filter(Boolean)
+    faq.push({
+      q: `哪些${t.name}可以免费使用？`,
+      a: `${parts.join('')}商用前建议核对各项目的最新许可证。`,
+    })
+  }
+  const highlights = items
+    .slice(0, 3)
+    .map((l) => `${l.name}（${l.fitFor || l.tagline}，${PRICE_LABELS.zh[l.price]}）`)
+    .join('；')
+  faq.push({
+    q: `这么多${t.name}该怎么选？`,
+    a: `可以先按样式方案与业务场景缩小范围：${highlights}。${withCount[0] ? `如果看重组件数量，本专题中组件最丰富的是 ${withCount[0].name}（约 ${withCount[0].componentCount} 个组件/示例）。` : ''}`,
+  })
+  return faq
 }

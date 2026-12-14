@@ -11,8 +11,8 @@ import { site } from '#/config/site'
 import { useRefreshAuth } from '#/hooks/use-viewer'
 import { authClient } from '#/lib/auth-client'
 import { errorText } from '#/lib/errors'
-import { FRAMEWORK_LABELS, KIND_LABELS, PRICE_LABELS, useLocale } from '#/lib/i18n'
-import { jsonLd, pageSeo } from '#/lib/seo'
+import { FRAMEWORK_LABELS, KIND_LABELS, PRICE_LABELS, htmlLang, useLocale, withLocale } from '#/lib/i18n'
+import { abs, jsonLd, pageSeo } from '#/lib/seo'
 import { isTool } from '#/lib/taxonomy'
 import { joinedText, timeAgo } from '#/lib/time'
 import { profileQuery, updateProfile } from '#/server/profile'
@@ -20,31 +20,39 @@ import { profileQuery, updateProfile } from '#/server/profile'
 export const Route = createFileRoute('/_site/u/$handle')({
   validateSearch: z.object({ tab: z.enum(['favorites', 'comments']).optional().catch(undefined) }),
   loader: async ({ context, params }) => {
+    const locale = context.getLocale()
     const p = await context.queryClient.ensureQueryData(profileQuery(params.handle))
-    return { name: p.user.name, bio: p.user.bio, handle: params.handle }
+    return { locale, name: p.user.name, bio: p.user.bio, handle: params.handle }
   },
-  head: ({ loaderData }) => ({
-    ...(loaderData
-      ? {
-          ...pageSeo({
-            title: `${loaderData.name} 的主页 · ${site.fullName}`,
-            description: loaderData.bio?.trim()
-              ? `${loaderData.name}：${loaderData.bio.trim().slice(0, 120)}`
-              : `${loaderData.name} 在 ${site.fullName} 收藏的 UI 组件库。`,
-            path: `/u/${loaderData.handle}`,
-            type: 'profile' as const,
-          }),
-          scripts: [
-            jsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'ProfilePage',
-              url: `${site.url}/u/${loaderData.handle}`,
-              mainEntity: { '@type': 'Person', name: loaderData.name, description: loaderData.bio ?? undefined },
-            }),
-          ],
-        }
-      : { meta: [{ title: '用户不存在' }, { name: 'robots', content: 'noindex' }] }),
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData) {
+      return { meta: [{ title: '用户不存在' }, { name: 'robots', content: 'noindex' }] }
+    }
+    const en = loaderData.locale === 'en'
+    const pageUrl = abs(withLocale(`/u/${loaderData.handle}`, loaderData.locale))
+    return {
+      ...pageSeo({
+        title: en ? `${loaderData.name}'s Profile · ${site.nameEn}` : `${loaderData.name} 的主页 · ${site.fullName}`,
+        description: loaderData.bio?.trim()
+          ? `${loaderData.name}${en ? ': ' : '：'}${loaderData.bio.trim().slice(0, 120)}`
+          : en
+            ? `UI component libraries saved by ${loaderData.name} on ${site.nameEn}.`
+            : `${loaderData.name} 在 ${site.fullName} 收藏的 UI 组件库。`,
+        path: `/u/${loaderData.handle}`,
+        type: 'profile' as const,
+        locale: loaderData.locale,
+      }),
+      scripts: [
+        jsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          url: pageUrl,
+          inLanguage: htmlLang(loaderData.locale),
+          mainEntity: { '@type': 'Person', name: loaderData.name, description: loaderData.bio ?? undefined },
+        }),
+      ],
+    }
+  },
   notFoundComponent: ProfileNotFound,
   component: ProfilePage,
 })

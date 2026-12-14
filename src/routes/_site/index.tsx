@@ -26,8 +26,10 @@ import {
   PRICE_LABELS,
   USE_LABELS,
   episodeLabel,
+  htmlLang,
   localizeLibrary,
   useLocale,
+  withLocale,
 } from '#/lib/i18n'
 import type { Locale } from '#/lib/i18n'
 import { abs, jsonLd, pageSeo, websiteSchema } from '#/lib/seo'
@@ -74,27 +76,42 @@ type Search = z.infer<typeof searchSchema>
 
 export const Route = createFileRoute('/_site/')({
   validateSearch: searchSchema,
-  loader: ({ context }) => context.queryClient.ensureQueryData(librariesQuery()),
+  loader: async ({ context }) => {
+    const locale = context.getLocale()
+    const libs = await context.queryClient.ensureQueryData(librariesQuery())
+    return { locale, libs }
+  },
   head: ({ loaderData }) => {
-    const libs = loaderData ?? []
+    const locale = loaderData?.locale ?? 'zh'
+    const en = locale === 'en'
+    const libs = loaderData?.libs ?? []
+    const title = en
+      ? `${site.nameEn} · Hand-Picked UI Component Libraries & Frontend Tools`
+      : `${site.fullName} · ${site.tagline}`
+    const description = en
+      ? `${libs.length} hand-picked UI component libraries & frontend tools for React, Vue, Svelte, and Tailwind — with real screenshots, use cases, caveats, and honest curator notes by ${site.accountName}.`
+      : `${site.accountName} 人工挑选的 UI 组件库导航：${libs.length} 个组件库，真实截图 + 一句话点评，按用途、框架和价格筛选。`
     return {
       ...pageSeo({
-        title: `${site.fullName} · ${site.tagline}`,
-        description: `${site.accountName} 人工挑选的 UI 组件库导航：${libs.length} 个组件库，真实截图 + 一句话点评，按用途、框架和价格筛选。`,
+        title,
+        description,
         path: '/',
+        locale,
+        markdownAlternate: true,
       }),
       scripts: [
-        jsonLd(websiteSchema()),
+        jsonLd(websiteSchema(locale)),
         jsonLd({
           '@context': 'https://schema.org',
           '@type': 'ItemList',
-          name: `${site.fullName} 收录的 UI 组件库`,
+          name: en ? `Curated UI Component Libraries on ${site.nameEn}` : `${site.fullName} 收录的 UI 组件库`,
+          inLanguage: htmlLang(locale),
           numberOfItems: libs.length,
           itemListElement: libs.map((lib, i) => ({
             '@type': 'ListItem',
             position: i + 1,
             name: lib.name,
-            url: abs(`/lib/${lib.slug}`),
+            url: abs(withLocale(`/lib/${lib.slug}`, locale)),
           })),
         }),
       ],

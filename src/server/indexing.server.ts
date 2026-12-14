@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm'
 import { site } from '#/config/site'
 import { db } from '#/db/index'
 import { libraries } from '#/db/schema'
+import { withLocale } from '#/lib/i18n'
 import { abs } from '#/lib/seo'
 import { topicPath, topicsOf } from '#/lib/topics'
 
@@ -18,7 +19,7 @@ async function post(url: string, init: RequestInit) {
   return `${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`
 }
 
-export async function pushUrls(urls: string[]) {
+export async function pushUrls(urls: string[], baiduUrls: string[] = urls) {
   if (process.env.NODE_ENV !== 'production' || !urls.length) return
   const host = new URL(site.url).host
   const jobs: Array<Promise<unknown>> = []
@@ -33,12 +34,12 @@ export async function pushUrls(urls: string[]) {
     )
   }
   const baidu = process.env.BAIDU_PUSH_TOKEN
-  if (baidu) {
+  if (baidu && baiduUrls.length) {
     jobs.push(
       post(`http://data.zz.baidu.com/urls?site=${encodeURIComponent(site.url)}&token=${encodeURIComponent(baidu)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain' },
-        body: urls.join('\n'),
+        body: baiduUrls.join('\n'),
       }).then((r) => console.info('[indexing] baidu', r)),
     )
   }
@@ -46,15 +47,30 @@ export async function pushUrls(urls: string[]) {
   for (const r of results) if (r.status === 'rejected') console.warn('[indexing] push failed', r.reason)
 }
 
-/** 某个条目上线 / 更新：推它的详情页、首页和它所在的专题页。不等结果、不抛错 */
+/** 某个条目上线 / 更新：推中英文详情页、首页和所属专题页（百度只推中文页）。不等结果、不抛错 */
 export function notifyLibraryChanged(slug: string) {
   void (async () => {
     const all = await db.query.libraries.findMany({
       where: eq(libraries.status, 'published'),
-      columns: { slug: true, kind: true, frameworks: true, uses: true, price: true },
+      columns: {
+        slug: true,
+        name: true,
+        tagline: true,
+        tags: true,
+        kind: true,
+        frameworks: true,
+        styling: true,
+        primitives: true,
+        uses: true,
+        price: true,
+        license: true,
+      },
     })
     const lib = all.find((l) => l.slug === slug)
     if (!lib) return
-    await pushUrls([abs(`/lib/${slug}`), abs('/'), ...topicsOf(lib, all).map(({ topic }) => abs(topicPath(topic.slug)))])
+    const paths = [`/lib/${slug}`, '/', ...topicsOf(lib, all).map(({ topic }) => topicPath(topic.slug))]
+    const zhUrls = paths.map((p) => abs(withLocale(p, 'zh')))
+    const enUrls = paths.map((p) => abs(withLocale(p, 'en')))
+    await pushUrls([...zhUrls, ...enUrls], zhUrls)
   })().catch((e) => console.warn('[indexing] notify failed', e))
 }
