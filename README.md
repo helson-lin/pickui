@@ -4,6 +4,21 @@
 
 🌐 **线上地址**：[pickui.jarin.me](https://pickui.jarin.me)（中文） · [pickui.jarin.me/en](https://pickui.jarin.me/en)（English）
 
+[![Website](https://img.shields.io/badge/Website-pickui.jarin.me-111827?logo=googlechrome&logoColor=white)](https://pickui.jarin.me)
+![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-7C3AED)
+
+![PickUI preview](public/brand/og.png)
+
+PickUI 不只是一个链接列表：每个条目都包含真实截图、适用场景、风险提示和站长点评，并提供可审核的社区投稿与 MCP 接口，让 Coding Agent 也能参与发现、核验和维护组件库。
+
+### 适合谁
+
+- 正在为 React、Vue、Svelte、Angular 等项目选择 UI 组件库的开发者。
+- 希望快速比较许可证、价格、适用场景和维护状态的技术负责人。
+- 希望通过 Claude Code、Claude Desktop、Cursor 等 Agent 批量发现和提交候选组件库的维护者。
+
 ---
 
 ## 核心特性
@@ -29,6 +44,23 @@
 | AI 协议 | [Model Context Protocol (MCP)](https://modelcontextprotocol.io) Streamable HTTP |
 | 图片处理 | Sharp（自动裁剪转 WebP 并清除 EXIF） |
 | 运行时与构建 | Vite 8 · Nitro · Node.js |
+
+
+## 架构概览
+
+```mermaid
+flowchart LR
+  U[浏览器用户] --> W[TanStack Start Web]
+  A[Coding Agent] --> M[MCP Streamable HTTP]
+  M --> S[服务端函数与审核流程]
+  W --> S
+  S --> D[(PostgreSQL)]
+  S --> F[Sharp 与持久化上传目录]
+```
+
+- Web 前台、管理后台和 API 使用同一套 TanStack Start 应用。
+- PostgreSQL 保存用户、组件库、投稿、评论、MCP Token 摘要和调用日志。
+- MCP 匿名工具仅提供公开只读能力；抓取、上传和写入类工具需要 Bearer Token，并进入人工审核流程。
 
 ---
 
@@ -95,6 +127,18 @@ pnpm dev
 
 ---
 
+
+## 安全说明
+
+- **凭据全部来自环境变量**：仓库只保留 `.env.example`，`.env`、`.env.*`、`*.local`、上传目录和日志均已加入 `.gitignore`。
+- **生产环境必须配置邮件服务**：未配置 `RESEND_API_KEY` 时，开发环境会把验证码打印到服务端终端；生产环境不要依赖此回退行为。
+- **MCP Token 不明文落库**：Token 使用安全随机数生成，只在创建时返回一次，数据库仅保存 SHA-256 摘要、前缀、角色和使用时间。
+- **最小权限与限流**：匿名调用仅开放必要的只读工具；写操作需要 Token，并按 IP 与 Token 分桶限流。
+- **防 SSRF 抓取**：外部检查只接受 HTTPS，拒绝携带账号密码的 URL、localhost、内网和保留地址，并限制 DNS 结果、跳转次数、响应大小与超时时间。
+- **生产部署**：使用 HTTPS 反向代理，只信任代理写入的客户端 IP 头；持久化 PostgreSQL 与 `UPLOAD_DIR`，并定期备份。
+
+发现安全问题时，请不要创建包含利用细节或真实凭据的公开 Issue；优先通过 GitHub Security Advisory 私下报告。
+
 ## 账号与权限
 
 - **登录方式**：支持邮箱 + 密码（注册需 6 位邮箱验证码）、Google、GitHub。
@@ -154,3 +198,19 @@ node --env-file=.env.local .output/server/index.mjs
 ```
 
 > 部署时请将 `UPLOAD_DIR`（默认 `./uploads`）挂载至持久化存储目录，避免重新部署丢失用户头像与投稿截图。
+
+### 上线检查清单
+
+- 使用 `pnpm install --frozen-lockfile` 安装锁定依赖，并执行 `pnpm typecheck`、`pnpm build`。
+- 生成足够强的 `BETTER_AUTH_SECRET`，配置生产域名、可信来源与 OAuth 回调地址。
+- 配置 Resend 发信，避免验证码回退到服务端日志。
+- 为 PostgreSQL 和 `UPLOAD_DIR` 配置持久化、备份与恢复策略。
+- 在应用前部署 HTTPS 反向代理，并正确传递 `X-Real-IP` / `X-Forwarded-For`。
+- 将 IndexNow、百度推送和 GitHub API Token 作为可选环境变量注入，不写入镜像或仓库。
+
+## 参与贡献
+
+1. 先创建 Issue 说明问题、使用场景或希望收录的能力。
+2. Fork 仓库并创建独立分支，保持改动范围清晰。
+3. 提交前至少运行 `pnpm typecheck` 与 `pnpm build`；涉及数据库时同时验证迁移或 Schema 变更。
+4. PR 中说明行为变化、验证方式、界面截图和部署影响；不要提交 `.env`、真实 Token、用户上传文件或生产数据库。
